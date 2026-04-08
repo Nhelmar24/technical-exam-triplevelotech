@@ -37,6 +37,17 @@ import { useWeb3React } from "@web3-react/core";
 import WinnerTable from "../components/winner/WinnerTable";
 import WinnerCardComponent from "../components/WinnerCardComponent";
 
+/**
+ * SummaryCard Component for the top stats
+ */
+const SummaryCard = ({ title, value, icon }: { title: string; value: any; icon: string }) => (
+  <div className="flex flex-col items-center p-6 bg-[#259da822] border border-white/10 rounded-xl min-w-[200px] transition-transform hover:scale-105">
+    <span className="text-3xl mb-2">{icon}</span>
+    <span className="text-gray-400 text-sm uppercase tracking-wider text-center font-semibold">{title}</span>
+    <span className="text-white text-2xl font-bold mt-1">{value}</span>
+  </div>
+);
+
 const Tabs = () => {
   return (
     <>
@@ -71,6 +82,23 @@ const Dashboard: React.FC<{}> = () => {
     getBalance,
     lumanagiPredictionV1ContractSocket,
   } = useContext(MetmaskContext);
+
+  // --- Summary State & Fetching ---
+  const [summaryData, setSummaryData] = useState<any>(null);
+
+  const fetchSummary = useCallback(async () => {
+    try {
+      const response = await fetch("http://localhost:1357/api/v1/summary");
+      const result = await response.json();
+      if (result.success) {
+        setSummaryData(result.data);
+      }
+    } catch (error) {
+      console.error("Error fetching summary:", error);
+    }
+  }, []);
+
+  // --- Original Logic States ---
   const [userRounds, setUserRounds] = useState<any>({});
   const [rounds, setRounds] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -163,10 +191,6 @@ const Dashboard: React.FC<{}> = () => {
       setUserRounds(userRounds);
     }
   }, [account, getRoundsData, lumanagiPredictionV1Contract, rounds]);
-  /**
-   * Handles callback for start round event
-   * @param epoch Epoch of newly started round
-   */
 
   const startRoundCallback = useCallback(
     async (epoch: string) => {
@@ -178,11 +202,6 @@ const Dashboard: React.FC<{}> = () => {
     },
     [setDisplayData]
   );
-
-  /**
-   * Handles click of enter up button
-   * @param amount: amount to be sent as bet
-   */
 
   const betBearHandler = async (amount: Number) => {
     if (lumanagiPredictionV1Contract) {
@@ -211,11 +230,6 @@ const Dashboard: React.FC<{}> = () => {
     }
   };
 
-  /**
-   * Handles click of enter down button
-   * @param amount: amount to be sent as bet
-   */
-
   const betBullHandler = async (amount: Number) => {
     if (lumanagiPredictionV1Contract) {
       const abi = await postBetBullAbi(
@@ -243,11 +257,6 @@ const Dashboard: React.FC<{}> = () => {
     }
   };
 
-  /**
-   * Handles claiming of the round
-   * @param epoch round number to be claimed
-   */
-
   const postClaim = async (epoch: BigNumber) => {
     if (lumanagiPredictionV1Contract) {
       const abi = await postClaimAbi(lumanagiPredictionV1Contract, [epoch]);
@@ -269,16 +278,6 @@ const Dashboard: React.FC<{}> = () => {
     }
   };
 
-  /**
-   * Gets all display round details for display
-   * @param epochArray
-   * @returns All display round details
-   */
-
-  /**
-   * Gets Latest price of the currency
-   */
-
   const getLatestPrice = useCallback(async () => {
     if (eacAggregatorProxyContract) {
       const latestAnswerTemp = await getLatestAnswer(
@@ -288,10 +287,6 @@ const Dashboard: React.FC<{}> = () => {
       setLatestAnswer(latestAnswerTemp);
     }
   }, [eacAggregatorProxyContract, latestAnswer]);
-
-  /**
-   * Handles betbull and betbear
-   */
 
   const handleBetEvent = useCallback(
     async (epoch: BigNumber) => {
@@ -306,10 +301,8 @@ const Dashboard: React.FC<{}> = () => {
     [eacAggregatorProxyContract, lumanagiPredictionV1Contract]
   );
 
-  /**
-   * Intial function calls for lumangi predication contracts
-   */
   useEffect(() => {
+    fetchSummary(); // Initial summary load
     if (!lumanagiPredictionV1ContractSocket || !lumanagiPredictionV1Contract) {
       return;
     }
@@ -356,11 +349,9 @@ const Dashboard: React.FC<{}> = () => {
     lumanagiPredictionV1ContractSocket,
     setDisplayData,
     startRoundCallback,
+    fetchSummary
   ]);
 
-  /**
-   * Intial function calls for Eac contract
-   */
   useEffect(() => {
     const intervalId = setInterval(async () => {
       await getLatestPrice();
@@ -406,6 +397,17 @@ const Dashboard: React.FC<{}> = () => {
   return (
     <div className="w-full">
       <Tabs />
+
+      {/* --- NEW SUMMARY SECTION --- */}
+      {summaryData && (
+        <div className="flex flex-wrap justify-center gap-6 mx-20 my-10">
+          <SummaryCard title="Total Users" value={summaryData.totalUsers} icon="👥" />
+          <SummaryCard title="Active Plans" value={summaryData.activePlans} icon="📊" />
+          <SummaryCard title="Total Revenue" value={`$${summaryData.totalRevenue}`} icon="💰" />
+          <SummaryCard title="Open Tickets" value={summaryData.ticketsOpen} icon="🎫" />
+        </div>
+      )}
+
       <div className="flex items-center mx-20">
         <div className="justify-center w-3/5 text-center ">
           {loading ? (

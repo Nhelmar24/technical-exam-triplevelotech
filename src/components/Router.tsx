@@ -47,7 +47,7 @@ export function Routers() {
           }
         />
         <Route
-          path="/profile"
+          path="/profile" 
           element={
             <PrivateRoutes>
               <Profile />

@@ -19,6 +19,9 @@ const v1TicketRoutes = require('./tickets.routes');
 const v1WebhookRoutes = require('./webhooks.routes');
 const v1HealthRoutes = require('./health.routes');
 
+// NEW: Mount Summary route (Result: GET /api/v1/summary)
+const v1SummaryRoutes = require('./summary.routes');
+
 // Legacy routes (for backward compatibility)
 router.post('/userregister', registerController.userRegister);
 router.get('/getplandetail', registerController.getPlanDetails);
@@ -66,6 +69,9 @@ router.use('/v1/notifications', v1NotificationRoutes);
 router.use('/v1/tickets', v1TicketRoutes);
 router.use('/v1/webhooks', v1WebhookRoutes);
 router.use('/v1', v1HealthRoutes);
+
+// NEW: Mount Summary route (Result: GET /api/v1/summary)
+router.use('/v1/summary', v1SummaryRoutes);
 
 // 404 handler for unmatched routes
 router.use('*', (req, res) => {
