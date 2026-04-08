@@ -574,6 +574,35 @@ class MockDataService {
     return messages.sort((a, b) => a.id - b.id);
   }
 
+  // Technical Exam code
+  getSystemSummary() {
+    const totalUsers = this.users.size;
+
+    let activePlans = 0;
+    for (const stake of this.staking.values()) {
+      if (stake.status === 1) activePlans++;
+    }
+
+    let totalRevenue = 0;
+    for (const trx of this.transactions.values()) {
+      if (trx.transaction_type_id === 1 && trx.isblockchainConfirm === 1) {
+        totalRevenue += parseFloat(trx.busd_amount || 0);
+      }
+    }
+
+    let ticketsOpen = 0;
+    for (const ticket of this.tickets.values()) {
+      if (ticket.status === 'open') ticketsOpen++;
+    }
+
+    return {
+      totalUsers,
+      activePlans,
+      totalRevenue,
+      ticketsOpen
+    };
+  }
+
   // Admin operations
   getAllUsers() {
     return Array.from(this.users.values()).sort((a, b) => b.id - a.id);
